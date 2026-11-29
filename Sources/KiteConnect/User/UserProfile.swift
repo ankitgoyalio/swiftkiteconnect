@@ -58,3 +58,10 @@ public struct UserProfile: Decodable, Equatable, Sendable {
         meta = try values.decode(Metadata.self, forKey: .meta)
     }
 }
+
+public extension KiteConnectClient {
+    /// Retrieves the user profile associated with the Access Token.
+    func profile() async throws -> UserProfile {
+        try await rest.send(.init(.get, path: ["user", "profile"]))
+    }
+}

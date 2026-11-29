@@ -23,9 +23,4 @@ public struct KiteConnectClient: Sendable {
     ) {
         rest = RESTClient(apiKey: apiKey, accessToken: accessToken, baseURL: baseURL, session: session)
     }
-
-    /// Retrieves the user profile associated with the Access Token.
-    public func profile() async throws -> UserProfile {
-        try await rest.send(.init(.get, path: ["user", "profile"]))
-    }
 }
