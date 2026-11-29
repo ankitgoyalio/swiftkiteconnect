@@ -1,3 +1,12 @@
+//
+//  AuctionInstrument.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 /// A security available in the holdings auction list.
 public struct AuctionInstrument: Decodable, Equatable, Sendable {
     /// Kite's identifier for the auction.
@@ -50,9 +59,9 @@ public struct AuctionInstrument: Decodable, Equatable, Sendable {
     }
 }
 
-extension KiteConnectClient {
+public extension KiteConnectClient {
     /// Lists active auctions for securities in the user's holdings.
-    public func auctions() async throws -> [AuctionInstrument] {
+    func auctions() async throws -> [AuctionInstrument] {
         try await rest.send(.init(.get, path: ["portfolio", "holdings", "auctions"]))
     }
 }

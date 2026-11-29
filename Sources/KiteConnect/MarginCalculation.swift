@@ -1,3 +1,12 @@
+//
+//  MarginCalculation.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 
 /// An order to include in an individual or basket margin calculation.
@@ -183,10 +192,10 @@ public struct ChargeBreakdown: Decodable, Equatable, Sendable {
     }
 }
 
-extension KiteConnectClient {
+public extension KiteConnectClient {
     /// Estimates margins for each order, considering existing positions and open orders.
     /// Pass `compact: true` to send `mode=compact` and request totals only.
-    public func orderMargins(_ orders: [MarginOrder], compact: Bool = false) async throws -> [OrderMargin] {
+    func orderMargins(_ orders: [MarginOrder], compact: Bool = false) async throws -> [OrderMargin] {
         let query: [URLQueryItem] = compact ? [.init(name: "mode", value: "compact")] : []
         return try await rest.send(.init(
             .post,
@@ -199,7 +208,7 @@ extension KiteConnectClient {
     /// Estimates initial and final margin requirements for a basket of orders.
     /// Pass `considerPositions: true` to include existing positions. Nil omits `consider_positions`.
     /// Pass `compact: true` to send `mode=compact` and request totals only.
-    public func basketMargins(
+    func basketMargins(
         _ orders: [MarginOrder],
         considerPositions: Bool? = nil,
         compact: Bool = false
@@ -220,7 +229,7 @@ extension KiteConnectClient {
     }
 
     /// Calculates virtual contract notes with a breakdown of charges for each order.
-    public func orderCharges(_ orders: [ChargeOrder]) async throws -> [OrderCharge] {
+    func orderCharges(_ orders: [ChargeOrder]) async throws -> [OrderCharge] {
         try await rest.send(.init(
             .post,
             path: ["charges", "orders"],

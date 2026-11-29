@@ -1,3 +1,12 @@
+//
+//  GTTTests.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 import KiteConnect
 import Testing
@@ -13,12 +22,12 @@ struct GTTTests {
             let fields = try formFields(of: request)
             #expect(fields["type"] == "single")
             try expectJSON(fields["condition"], matches: """
-                {"exchange":"NSE","tradingsymbol":"M&M","trigger_values":[702.0],"last_price":798.0}
-                """)
+            {"exchange":"NSE","tradingsymbol":"M&M","trigger_values":[702.0],"last_price":798.0}
+            """)
             try expectJSON(fields["orders"], matches: """
-                [{"exchange":"NSE","tradingsymbol":"M&M","transaction_type":"BUY","quantity":1,
-                  "order_type":"LIMIT","product":"CNC","price":702.5}]
-                """)
+            [{"exchange":"NSE","tradingsymbol":"M&M","transaction_type":"BUY","quantity":1,
+              "order_type":"LIMIT","product":"CNC","price":702.5}]
+            """)
         }) { kite in
             let result = try await kite.createGTT(.init(
                 exchange: "NSE",
@@ -42,14 +51,14 @@ struct GTTTests {
             let fields = try formFields(of: request)
             #expect(fields["type"] == "two-leg")
             try expectJSON(fields["condition"], matches: """
-                {"exchange":"NSE","tradingsymbol":"RAIN","trigger_values":[102.0,103.7],"last_price":102.6}
-                """)
+            {"exchange":"NSE","tradingsymbol":"RAIN","trigger_values":[102.0,103.7],"last_price":102.6}
+            """)
             try expectJSON(fields["orders"], matches: """
-                [{"exchange":"NSE","tradingsymbol":"RAIN","transaction_type":"SELL","quantity":1,
-                  "order_type":"LIMIT","product":"CNC","price":101.5},
-                 {"exchange":"NSE","tradingsymbol":"RAIN","transaction_type":"SELL","quantity":2,
-                  "order_type":"LIMIT","product":"CNC","price":104.0}]
-                """)
+            [{"exchange":"NSE","tradingsymbol":"RAIN","transaction_type":"SELL","quantity":1,
+              "order_type":"LIMIT","product":"CNC","price":101.5},
+             {"exchange":"NSE","tradingsymbol":"RAIN","transaction_type":"SELL","quantity":2,
+              "order_type":"LIMIT","product":"CNC","price":104.0}]
+            """)
         }) { kite in
             let result = try await kite.modifyGTT(triggerID: 123, request: .init(
                 exchange: "NSE",

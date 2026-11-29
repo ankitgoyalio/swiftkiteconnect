@@ -1,3 +1,12 @@
+//
+//  AccountMargins.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 /// A segment supported by the user margins API.
 public enum MarginSegment: String, Sendable {
     case equity
@@ -66,14 +75,14 @@ public struct SegmentMargins: Decodable, Equatable, Sendable {
     }
 }
 
-extension KiteConnectClient {
+public extension KiteConnectClient {
     /// Retrieves funds and margins across the user's trading segments.
-    public func margins() async throws -> AccountMargins {
+    func margins() async throws -> AccountMargins {
         try await rest.send(.init(.get, path: ["user", "margins"]))
     }
 
     /// Retrieves funds and margins for one trading segment.
-    public func margins(segment: MarginSegment) async throws -> SegmentMargins {
+    func margins(segment: MarginSegment) async throws -> SegmentMargins {
         try await rest.send(.init(.get, path: ["user", "margins", segment.rawValue]))
     }
 }

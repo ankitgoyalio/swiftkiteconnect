@@ -1,3 +1,12 @@
+//
+//  MutualFundTests.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 import KiteConnect
 import Testing
@@ -100,7 +109,7 @@ struct MutualFundTests {
             do {
                 _ = try await kite.mutualFundSIPs()
                 Issue.record("Expected a Kite service error")
-            } catch KiteError.service(let error) {
+            } catch let KiteError.service(error) {
                 #expect(error.statusCode == statusCode)
                 #expect(error.isSessionExpired)
             }
@@ -113,8 +122,8 @@ struct MutualFundTests {
             do {
                 _ = try await kite.mutualFundOrders()
                 Issue.record("Expected a decoding failure")
-            } catch KiteError.decoding(let error) {
-                guard case DecodingError.keyNotFound(let key, _) = error else {
+            } catch let KiteError.decoding(error) {
+                guard case let DecodingError.keyNotFound(key, _) = error else {
                     Issue.record("Expected a missing status key: \(error)")
                     return
                 }

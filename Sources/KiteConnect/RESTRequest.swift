@@ -1,3 +1,12 @@
+//
+//  RESTRequest.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 
 struct RESTRequest: Sendable {
@@ -19,7 +28,7 @@ struct RESTRequest: Sendable {
         case json(Data)
     }
 
-    static func encodeJSON<Value: Encodable>(_ value: Value) throws -> Data {
+    static func encodeJSON(_ value: some Encodable) throws -> Data {
         do {
             return try JSONEncoder().encode(value)
         } catch {
@@ -70,7 +79,8 @@ struct RESTRequest: Sendable {
             components.percentEncodedQuery = query.map { field in
                 let name = Self.percentEncode(field.name)
                 return field.value.map { name + "=" + Self.percentEncode($0) } ?? name
-            }.joined(separator: "&")
+            }
+            .joined(separator: "&")
         }
         guard let url = components.url else { throw KiteError.invalidBaseURL }
 
@@ -81,13 +91,14 @@ struct RESTRequest: Sendable {
         switch body {
         case .none:
             break
-        case .form(let fields):
+        case let .form(fields):
             let encoded = fields.map { field in
                 Self.formEncode(field.name) + "=" + Self.formEncode(field.value ?? "")
-            }.joined(separator: "&")
+            }
+            .joined(separator: "&")
             request.httpBody = Data(encoded.utf8)
             request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
-        case .json(let data):
+        case let .json(data):
             request.httpBody = data
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }

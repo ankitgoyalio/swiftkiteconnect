@@ -1,3 +1,12 @@
+//
+//  Holding.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 /// An equity holding and its settlement, valuation and margin trading details.
 public struct Holding: Decodable, Equatable, Sendable {
     public let tradingSymbol: String
@@ -74,9 +83,9 @@ public struct Holding: Decodable, Equatable, Sendable {
     }
 }
 
-extension KiteConnectClient {
+public extension KiteConnectClient {
     /// Retrieves the user's equity holdings.
-    public func holdings() async throws -> [Holding] {
+    func holdings() async throws -> [Holding] {
         try await rest.send(.init(.get, path: ["portfolio", "holdings"]))
     }
 }

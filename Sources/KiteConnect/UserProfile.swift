@@ -1,3 +1,12 @@
+//
+//  UserProfile.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 /// The profile and trading capabilities of an authenticated Kite user.
 public struct UserProfile: Decodable, Equatable, Sendable {
     public let userID: String

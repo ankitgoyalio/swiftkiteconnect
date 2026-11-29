@@ -1,3 +1,12 @@
+//
+//  HTTPStub.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 
 /// A host-scoped URLSession stub so parallel contract tests can use independent handlers.
@@ -56,7 +65,9 @@ final class HTTPStub: URLProtocol, @unchecked Sendable {
 
     /// Foundation can deliver the body to URLProtocol as a stream.
     static func body(of request: URLRequest) throws -> Data? {
-        if let body = request.httpBody { return body }
+        if let body = request.httpBody {
+            return body
+        }
         guard let stream = request.httpBodyStream else { return nil }
 
         stream.open()
@@ -66,15 +77,23 @@ final class HTTPStub: URLProtocol, @unchecked Sendable {
         var buffer = [UInt8](repeating: 0, count: 4096)
         while true {
             let count = stream.read(&buffer, maxLength: buffer.count)
-            if count == 0 { return body }
-            if count < 0 { throw stream.streamError ?? CocoaError(.fileReadUnknown) }
+            if count == 0 {
+                return body
+            }
+            if count < 0 {
+                throw stream.streamError ?? CocoaError(.fileReadUnknown)
+            }
             body.append(contentsOf: buffer.prefix(count))
         }
     }
 
-    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canInit(with _: URLRequest) -> Bool {
+        true
+    }
 
-    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest {
+        request
+    }
 
     override func startLoading() {
         guard let url = request.url, let host = url.host, let handler = Self.registry.handler(for: host) else {

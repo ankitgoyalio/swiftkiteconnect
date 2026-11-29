@@ -1,8 +1,19 @@
+//
+//  OrderVocabulary.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 /// A Kite order's current status. The raw value preserves statuses added by Kite.
 public struct OrderStatus: RawRepresentable, Codable, Hashable, Sendable {
     public let rawValue: String
 
-    public init(rawValue: String) { self.rawValue = rawValue }
+    public init(rawValue: String) {
+        self.rawValue = rawValue
+    }
 
     public static let open = Self(rawValue: "OPEN")
     public static let complete = Self(rawValue: "COMPLETE")
@@ -23,7 +34,9 @@ public struct OrderStatus: RawRepresentable, Codable, Hashable, Sendable {
 public struct OrderVariety: RawRepresentable, Codable, Hashable, Sendable {
     public let rawValue: String
 
-    public init(rawValue: String) { self.rawValue = rawValue }
+    public init(rawValue: String) {
+        self.rawValue = rawValue
+    }
 
     public static let regular = Self(rawValue: "regular")
     public static let amo = Self(rawValue: "amo")
@@ -36,7 +49,9 @@ public struct OrderVariety: RawRepresentable, Codable, Hashable, Sendable {
 public struct OrderType: RawRepresentable, Codable, Hashable, Sendable {
     public let rawValue: String
 
-    public init(rawValue: String) { self.rawValue = rawValue }
+    public init(rawValue: String) {
+        self.rawValue = rawValue
+    }
 
     public static let market = Self(rawValue: "MARKET")
     public static let limit = Self(rawValue: "LIMIT")
@@ -48,7 +63,9 @@ public struct OrderType: RawRepresentable, Codable, Hashable, Sendable {
 public struct TransactionType: RawRepresentable, Codable, Hashable, Sendable {
     public let rawValue: String
 
-    public init(rawValue: String) { self.rawValue = rawValue }
+    public init(rawValue: String) {
+        self.rawValue = rawValue
+    }
 
     public static let buy = Self(rawValue: "BUY")
     public static let sell = Self(rawValue: "SELL")
@@ -58,7 +75,9 @@ public struct TransactionType: RawRepresentable, Codable, Hashable, Sendable {
 public struct OrderProduct: RawRepresentable, Codable, Hashable, Sendable {
     public let rawValue: String
 
-    public init(rawValue: String) { self.rawValue = rawValue }
+    public init(rawValue: String) {
+        self.rawValue = rawValue
+    }
 
     public static let cnc = Self(rawValue: "CNC")
     public static let nrml = Self(rawValue: "NRML")
@@ -70,7 +89,9 @@ public struct OrderProduct: RawRepresentable, Codable, Hashable, Sendable {
 public struct OrderValidity: RawRepresentable, Codable, Hashable, Sendable {
     public let rawValue: String
 
-    public init(rawValue: String) { self.rawValue = rawValue }
+    public init(rawValue: String) {
+        self.rawValue = rawValue
+    }
 
     public static let day = Self(rawValue: "DAY")
     public static let ioc = Self(rawValue: "IOC")

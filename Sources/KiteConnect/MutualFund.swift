@@ -1,3 +1,12 @@
+//
+//  MutualFund.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 
 /// An order to buy or sell mutual fund units.
@@ -171,37 +180,37 @@ public struct MutualFundInstrument: Equatable, Sendable {
 
     private static func flag(_ column: String, in row: CSV.Row) throws -> Bool {
         switch try row.field(column) {
-        case "0": return false
-        case "1": return true
+        case "0": false
+        case "1": true
         default: throw CSVError(row: row.number, reason: "Invalid value in column \(column).")
         }
     }
 }
 
-extension KiteConnectClient {
+public extension KiteConnectClient {
     /// Retrieves mutual fund orders placed within the last seven days.
-    public func mutualFundOrders() async throws -> [MutualFundOrder] {
+    func mutualFundOrders() async throws -> [MutualFundOrder] {
         try await rest.send(.init(.get, path: ["mf", "orders"]))
     }
 
     /// Retrieves a mutual fund order by its Kite order ID, regardless of its age.
-    public func mutualFundOrder(orderID: String) async throws -> MutualFundOrder {
+    func mutualFundOrder(orderID: String) async throws -> MutualFundOrder {
         try await rest.send(.init(.get, path: ["mf", "orders", orderID]))
     }
 
     /// Retrieves active and paused mutual fund SIPs.
-    public func mutualFundSIPs() async throws -> [MutualFundSIP] {
+    func mutualFundSIPs() async throws -> [MutualFundSIP] {
         // The documented SIP listing can contain data without a top-level status.
         try await rest.send(.init(.get, path: ["mf", "sips"]), allowsOmittedStatus: true)
     }
 
     /// Retrieves allotted mutual fund holdings from the user's demat account.
-    public func mutualFundHoldings() async throws -> [MutualFundHolding] {
+    func mutualFundHoldings() async throws -> [MutualFundHolding] {
         try await rest.send(.init(.get, path: ["mf", "holdings"]))
     }
 
     /// Retrieves the master list of mutual fund instruments available on Coin.
-    public func mutualFundInstruments() async throws -> [MutualFundInstrument] {
+    func mutualFundInstruments() async throws -> [MutualFundInstrument] {
         let data = try await rest.sendCSV(.init(.get, path: ["mf", "instruments"]))
         do {
             return try CSV.decode(

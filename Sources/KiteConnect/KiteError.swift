@@ -1,3 +1,12 @@
+//
+//  KiteError.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 /// Failures surfaced by a Kite Connect REST operation.
 public enum KiteError: Error {
     case invalidBaseURL
@@ -17,8 +26,13 @@ public struct KiteServiceError: Error, Equatable {
     public let errorType: String
     public let message: String
 
-    public var kind: Kind? { Kind(rawValue: errorType) }
-    public var isSessionExpired: Bool { kind == .token }
+    public var kind: Kind? {
+        Kind(rawValue: errorType)
+    }
+
+    public var isSessionExpired: Bool {
+        kind == .token
+    }
 
     public enum Kind: String, Sendable {
         case token = "TokenException"

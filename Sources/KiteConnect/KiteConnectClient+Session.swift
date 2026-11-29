@@ -1,12 +1,21 @@
+//
+//  KiteConnectClient+Session.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import CryptoKit
 import Foundation
 
-extension KiteConnectClient {
+public extension KiteConnectClient {
     /// Exchanges the one-time Request Token from the caller's login flow for a Kite session.
     ///
     /// For distributed apps, keep the API secret on a trusted backend and perform the exchange
     /// there. The caller handles browser login and stores the returned credentials.
-    public static func exchangeRequestToken(
+    static func exchangeRequestToken(
         _ requestToken: String,
         apiKey: String,
         apiSecret: String,
@@ -31,7 +40,7 @@ extension KiteConnectClient {
 
     /// Invalidates this client's Access Token and returns Kite's Boolean result.
     /// The caller manages stored credentials and starts a fresh login before making further authenticated calls.
-    public func invalidateAccessToken() async throws -> Bool {
+    func invalidateAccessToken() async throws -> Bool {
         guard let accessToken = rest.accessToken else { throw KiteError.missingAccessToken }
         return try await rest.send(.init(
             .delete,

@@ -1,3 +1,12 @@
+//
+//  TickerPackets.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 
 enum TickerPackets {
@@ -8,12 +17,12 @@ enum TickerPackets {
             let count = Int(UInt16(bigEndian: bytes.loadUnaligned(as: UInt16.self)))
             var offset = 2
             var ticks: [KiteTicker.Tick] = []
-            for _ in 0..<count {
+            for _ in 0 ..< count {
                 guard bytes.count - offset >= 2 else { break }
                 let length = Int(UInt16(bigEndian: bytes.loadUnaligned(fromByteOffset: offset, as: UInt16.self)))
                 offset += 2
                 guard bytes.count - offset >= length else { break }
-                let packet = UnsafeRawBufferPointer(rebasing: bytes[offset..<(offset + length)])
+                let packet = UnsafeRawBufferPointer(rebasing: bytes[offset ..< (offset + length)])
                 if let tick = decodePacket(packet) {
                     ticks.append(tick)
                 }
@@ -30,11 +39,10 @@ enum TickerPackets {
         }
 
         let token = uint32(0)
-        let divisor: Double
-        switch token & 0xFF {
-        case 3: divisor = 10_000_000 // CDS
-        case 6, 12: divisor = 10_000 // BCD and NCO
-        default: divisor = 100
+        let divisor: Double = switch token & 0xFF {
+        case 3: 10_000_000 // CDS
+        case 6, 12: 10000 // BCD and NCO
+        default: 100
         }
 
         func price(_ offset: Int) -> Double {
@@ -82,7 +90,7 @@ enum TickerPackets {
                     let orders = UInt16(bigEndian: packet.loadUnaligned(fromByteOffset: offset + 8, as: UInt16.self))
                     return KiteTicker.DepthEntry(quantity: uint32(offset), price: price(offset + 4), orders: orders)
                 }
-                tick.depth = KiteTicker.MarketDepth(buy: (0..<5).map(level), sell: (5..<10).map(level))
+                tick.depth = KiteTicker.MarketDepth(buy: (0 ..< 5).map(level), sell: (5 ..< 10).map(level))
             }
         default:
             return nil

@@ -1,3 +1,12 @@
+//
+//  OrderWrite.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 
 /// Parameters for placing a Kite order. Kite validates values for the selected variety.
@@ -182,7 +191,9 @@ public struct OrderSliceError: Error, Decodable, Equatable, Sendable {
     /// Additional service data. An omitted field is nil, and an explicit JSON null is `.null`.
     public let data: Order.Metadata?
 
-    public var kind: KiteServiceError.Kind? { .init(rawValue: errorType) }
+    public var kind: KiteServiceError.Kind? {
+        .init(rawValue: errorType)
+    }
 
     private enum CodingKeys: String, CodingKey {
         case code, message, data
@@ -198,16 +209,16 @@ public struct OrderSliceError: Error, Decodable, Equatable, Sendable {
     }
 }
 
-extension KiteConnectClient {
+public extension KiteConnectClient {
     /// Places an order. Route the request through a static IP registered with Zerodha.
     /// After a timeout, reconcile with `orders()` before deciding whether to submit again.
-    public func placeOrder(_ variety: OrderVariety, parameters: OrderPlacement) async throws -> OrderAcknowledgement {
+    func placeOrder(_ variety: OrderVariety, parameters: OrderPlacement) async throws -> OrderAcknowledgement {
         try await rest.send(.init(.post, path: ["orders", variety.rawValue], body: .form(parameters.form)))
     }
 
     /// Changes the supplied fields of an open or pending order.
     /// Supply the parent order ID if Kite requires it for the second leg of a cover order.
-    public func modifyOrder(
+    func modifyOrder(
         _ variety: OrderVariety,
         orderID: String,
         parentOrderID: String? = nil,
@@ -222,7 +233,7 @@ extension KiteConnectClient {
 
     /// Cancels an open or pending order or exits the second leg of a cover order.
     /// Supply the parent order ID when Kite requires it for the second leg.
-    public func cancelOrder(
+    func cancelOrder(
         _ variety: OrderVariety,
         orderID: String,
         parentOrderID: String? = nil

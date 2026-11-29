@@ -1,3 +1,12 @@
+//
+//  SessionTests.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 import KiteConnect
 import Testing
@@ -74,7 +83,7 @@ struct SessionTests {
                     baseURL: baseURL, session: session
                 )
                 Issue.record("Expected Kite to reject the Request Token")
-            } catch KiteError.service(let error) {
+            } catch let KiteError.service(error) {
                 #expect(error.kind == .token)
                 #expect(error.statusCode == 403)
                 #expect(error.message == "Token is invalid or has expired.")
@@ -92,7 +101,7 @@ struct SessionTests {
             do {
                 _ = try await kite.invalidateAccessToken()
                 Issue.record("Expected Kite to reject the Access Token")
-            } catch KiteError.service(let error) {
+            } catch let KiteError.service(error) {
                 #expect(error.kind == .token)
                 #expect(error.statusCode == 403)
                 #expect(error.message == "Incorrect api_key or access_token.")
@@ -112,7 +121,7 @@ struct SessionTests {
                 _ = try await kite.invalidateAccessToken()
                 Issue.record("Expected a transport timeout")
             } catch let error as KiteError {
-                guard case .transport(let domain, let code) = error else {
+                guard case let .transport(domain, code) = error else {
                     Issue.record("Expected a typed transport failure")
                     return
                 }

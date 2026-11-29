@@ -1,3 +1,12 @@
+//
+//  AccountReadTests.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 import KiteConnect
 import Testing
@@ -10,11 +19,11 @@ struct AccountReadTests {
 
             #expect(margins.equity.enabled)
             #expect(margins.equity.net == 99725.05000000002)
-            #expect(margins.equity.available.cash == 245431.6)
+            #expect(margins.equity.available.cash == 245_431.6)
             #expect(margins.equity.available.liveBalance == 99725.05000000002)
             #expect(margins.equity.utilised.m2mRealised == 761.7)
-            #expect(margins.equity.utilised.span == 101989)
-            #expect(margins.commodity?.net == 100661.7)
+            #expect(margins.equity.utilised.span == 101_989)
+            #expect(margins.commodity?.net == 100_661.7)
             #expect(margins.commodity?.utilised.debits == 0)
         }
     }
@@ -35,7 +44,7 @@ struct AccountReadTests {
             switch segment {
             case .equity:
                 #expect(margins.net == 99725.05000000002)
-                #expect(margins.utilised.span == 101989)
+                #expect(margins.utilised.span == 101_989)
             case .commodity:
                 #expect(margins.net == 96426.33)
                 #expect(margins.utilised.span == 563)
@@ -61,27 +70,27 @@ struct AccountReadTests {
             #expect(net.overnightQuantity == 3)
             #expect(net.multiplier == 1)
             #expect(net.averagePrice == 0)
-            #expect(net.closePrice == 23_232)
-            #expect(net.lastPrice == 23_355)
+            #expect(net.closePrice == 23232)
+            #expect(net.lastPrice == 23355)
             #expect(net.value == 801)
             #expect(net.pnl == 801)
             #expect(net.m2m == 276)
             #expect(net.unrealised == 801)
             #expect(net.realised == 0)
             #expect(net.buyQuantity == 4)
-            #expect(net.buyPrice == 23_139.75)
-            #expect(net.buyValue == 92_559)
-            #expect(net.buyM2M == 93_084)
+            #expect(net.buyPrice == 23139.75)
+            #expect(net.buyValue == 92559)
+            #expect(net.buyM2M == 93084)
             #expect(net.sellQuantity == 4)
-            #expect(net.sellPrice == 23_340)
-            #expect(net.sellValue == 93_360)
-            #expect(net.sellM2M == 93_360)
+            #expect(net.sellPrice == 23340)
+            #expect(net.sellValue == 93360)
+            #expect(net.sellM2M == 93360)
             #expect(net.dayBuyQuantity == 1)
-            #expect(net.dayBuyPrice == 23_388)
-            #expect(net.dayBuyValue == 23_388)
+            #expect(net.dayBuyPrice == 23388)
+            #expect(net.dayBuyValue == 23388)
             #expect(net.daySellQuantity == 4)
-            #expect(net.daySellPrice == 23_340)
-            #expect(net.daySellValue == 93_360)
+            #expect(net.daySellPrice == 23340)
+            #expect(net.daySellValue == 93360)
             #expect(day.tradingSymbol == "GOLDGUINEA17DECFUT")
             #expect(day.quantity == -3)
             #expect(day.overnightQuantity == 0)

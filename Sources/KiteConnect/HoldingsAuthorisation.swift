@@ -1,3 +1,12 @@
+//
+//  HoldingsAuthorisation.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 
 /// The ISIN and quantity of a holding to authorise for sale.
@@ -21,10 +30,10 @@ public struct HoldingsAuthorisation: Equatable, Sendable {
     public let redirectURL: URL
 }
 
-extension KiteConnectClient {
+public extension KiteConnectClient {
     /// Initiates holdings authorisation. The caller opens the returned URL for the user.
     /// An empty list requests authorisation for the entire portfolio of holdings.
-    public func authoriseHoldings(_ items: [HoldingAuthorisationItem] = []) async throws -> HoldingsAuthorisation {
+    func authoriseHoldings(_ items: [HoldingAuthorisationItem] = []) async throws -> HoldingsAuthorisation {
         let form = items.flatMap { item in
             [
                 URLQueryItem(name: "isin", value: item.isin),

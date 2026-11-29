@@ -1,3 +1,12 @@
+//
+//  GTT.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 
 /// An order to place when its matching GTT trigger value is reached.
@@ -58,10 +67,10 @@ public struct GTTRequest: Equatable, Sendable {
         let type: String
         let orderedLegs: [GTTLeg]
         switch legs {
-        case .single(let leg):
+        case let .single(leg):
             type = "single"
             orderedLegs = [leg]
-        case .twoLeg(let lower, let upper):
+        case let .twoLeg(lower, upper):
             type = "two-leg"
             orderedLegs = [lower, upper]
         }
@@ -77,10 +86,10 @@ public struct GTTRequest: Equatable, Sendable {
             )
         }
 
-        return .form([
+        return try .form([
             .init(name: "type", value: type),
-            .init(name: "condition", value: String(decoding: try RESTRequest.encodeJSON(condition), as: UTF8.self)),
-            .init(name: "orders", value: String(decoding: try RESTRequest.encodeJSON(orders), as: UTF8.self)),
+            .init(name: "condition", value: String(decoding: RESTRequest.encodeJSON(condition), as: UTF8.self)),
+            .init(name: "orders", value: String(decoding: RESTRequest.encodeJSON(orders), as: UTF8.self)),
         ])
     }
 
@@ -233,29 +242,29 @@ public struct GTTTrigger: Decodable, Equatable, Sendable {
     }
 }
 
-extension KiteConnectClient {
+public extension KiteConnectClient {
     /// Creates a GTT and returns its trigger ID.
-    public func createGTT(_ request: GTTRequest) async throws -> GTTAcknowledgement {
+    func createGTT(_ request: GTTRequest) async throws -> GTTAcknowledgement {
         try await rest.send(.init(.post, path: ["gtt", "triggers"], body: request.formBody()))
     }
 
     /// Lists triggers visible in the GTT order book.
-    public func gttTriggers() async throws -> [GTTTrigger] {
+    func gttTriggers() async throws -> [GTTTrigger] {
         try await rest.send(.init(.get, path: ["gtt", "triggers"]))
     }
 
     /// Retrieves a GTT by its trigger ID.
-    public func gtt(triggerID: Int) async throws -> GTTTrigger {
+    func gtt(triggerID: Int) async throws -> GTTTrigger {
         try await rest.send(.init(.get, path: ["gtt", "triggers", String(triggerID)]))
     }
 
     /// Replaces the condition and orders of an active GTT.
-    public func modifyGTT(triggerID: Int, request: GTTRequest) async throws -> GTTAcknowledgement {
+    func modifyGTT(triggerID: Int, request: GTTRequest) async throws -> GTTAcknowledgement {
         try await rest.send(.init(.put, path: ["gtt", "triggers", String(triggerID)], body: request.formBody()))
     }
 
     /// Deletes an active GTT and returns its trigger ID.
-    public func deleteGTT(triggerID: Int) async throws -> GTTAcknowledgement {
+    func deleteGTT(triggerID: Int) async throws -> GTTAcknowledgement {
         try await rest.send(.init(.delete, path: ["gtt", "triggers", String(triggerID)]))
     }
 }

@@ -1,8 +1,17 @@
+//
+//  ProfileTests.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 import KiteConnect
 import Network
-import Testing
 import os
+import Testing
 
 struct ProfileTests {
     @Test func fetchesAuthenticatedProfile() async throws {
@@ -43,8 +52,8 @@ struct ProfileTests {
     @Test func expiredSessionIsReportedWithoutRetrying() async throws {
         let attempts = OSAllocatedUnfairLock(initialState: 0)
         let fixture = Data("""
-            {"status":"error","error_type":"TokenException","message":"Incorrect api_key or access_token."}
-            """.utf8)
+        {"status":"error","error_type":"TokenException","message":"Incorrect api_key or access_token."}
+        """.utf8)
 
         try await HTTPStub.withSession { _ in
             attempts.withLock { $0 += 1 }
@@ -54,7 +63,7 @@ struct ProfileTests {
             do {
                 _ = try await kite.profile()
                 Issue.record("Expected Kite to reject the expired Access Token")
-            } catch KiteError.service(let error) {
+            } catch let KiteError.service(error) {
                 #expect(error.kind == .token)
                 #expect(error.isSessionExpired)
                 #expect(error.statusCode == 403)
@@ -102,7 +111,7 @@ struct ProfileTests {
                     } else {
                         continuation.resume(throwing: URLError(.cannotConnectToHost))
                     }
-                case .failed(let error):
+                case let .failed(error):
                     listener?.stateUpdateHandler = nil
                     continuation.resume(throwing: error)
                 default:
@@ -117,7 +126,7 @@ struct ProfileTests {
         do {
             _ = try await kite.profile()
             Issue.record("Expected HTTP 307")
-        } catch KiteError.http(let statusCode) {
+        } catch let KiteError.http(statusCode) {
             #expect(statusCode == 307)
         }
         #expect(paths.withLock { $0 } == ["/user/profile"])
@@ -133,7 +142,7 @@ struct ProfileTests {
             do {
                 _ = try await kite.profile()
                 Issue.record("Expected a transport timeout")
-            } catch KiteError.transport(let domain, let code) {
+            } catch let KiteError.transport(domain, code) {
                 #expect(domain == NSURLErrorDomain)
                 #expect(code == URLError.timedOut.rawValue)
             }
@@ -151,7 +160,7 @@ struct ProfileTests {
             do {
                 _ = try await kite.profile()
                 Issue.record("Expected HTTP 503")
-            } catch KiteError.http(let statusCode) {
+            } catch let KiteError.http(statusCode) {
                 #expect(statusCode == 503)
             }
         }
@@ -167,8 +176,8 @@ struct ProfileTests {
             do {
                 _ = try await kite.profile()
                 Issue.record("Expected a decoding failure")
-            } catch KiteError.decoding(let error) {
-                guard case DecodingError.typeMismatch(_, let context) = error else {
+            } catch let KiteError.decoding(error) {
+                guard case let DecodingError.typeMismatch(_, context) = error else {
                     Issue.record("Expected a profile field type mismatch")
                     return
                 }

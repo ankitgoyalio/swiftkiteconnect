@@ -1,3 +1,12 @@
+//
+//  TickerReconnectTests.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 import KiteConnect
 import Testing
@@ -49,8 +58,8 @@ struct TickerReconnectTests {
 
     @Test func enforcesDistinctSubscriptionLimitAtomicallyAcrossReconnect() async throws {
         let disconnect = AsyncStream<Void>.makeStream()
-        let initial = Array(UInt32(1)...3000)
-        let retained = Array(UInt32(1)...2999)
+        let initial = Array(UInt32(1) ... 3000)
+        let retained = Array(UInt32(1) ... 2999)
         try await LoopbackWebSocket.run(servers: [
             { peer in
                 _ = try await peer.acceptUpgrade()
@@ -113,7 +122,7 @@ struct TickerReconnectTests {
         let acknowledged = AsyncStream<Void>.makeStream()
         try await LoopbackWebSocket.run { peer in
             _ = try await peer.acceptUpgrade()
-            for token in UInt8(100)...162 {
+            for token in UInt8(100) ... 162 {
                 try await peer.sendFrame(opcode: 2, payload: Self.tick(for: token))
             }
             // A paused ticker probes the connection once its 64-event FIFO is full.
@@ -139,7 +148,7 @@ struct TickerReconnectTests {
 
             if policyClose {
                 // This request fails validation before writing to any open socket.
-                let overLimit = Array(UInt32(1)...3001)
+                let overLimit = Array(UInt32(1) ... 3001)
                 while true {
                     do {
                         try await ticker.subscribe(overLimit, mode: .ltp)
@@ -157,7 +166,7 @@ struct TickerReconnectTests {
 
             var events = ticker.makeAsyncIterator()
             try #expect(await events.next() == .connected)
-            for token in UInt32(100)...162 {
+            for token in UInt32(100) ... 162 {
                 try #expect(await events.next() == .ticks([.init(instrumentToken: token, lastPrice: 1)]))
             }
             if policyClose {

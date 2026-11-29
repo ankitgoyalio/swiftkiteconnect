@@ -1,3 +1,12 @@
+//
+//  MarketDataTests.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 import KiteConnect
 import Testing
@@ -13,7 +22,7 @@ struct MarketDataTests {
             let equity = try #require(instruments.first)
             let token: UInt32 = equity.instrumentToken
             #expect(token == 3_813_889)
-            #expect(equity.exchangeToken == 14_898)
+            #expect(equity.exchangeToken == 14898)
             #expect(equity.tradingSymbol == "CENTRALBK-BE")
             #expect(equity.name == "CENTRAL BANK OF INDIA")
             #expect(equity.expiry == nil)
@@ -24,7 +33,7 @@ struct MarketDataTests {
             #expect(option.segment == "NFO-OPT")
             #expect(option.expiry == "2018-01-25")
             #expect(option.lastPrice == 2528.4)
-            #expect(option.strike == 23_500)
+            #expect(option.strike == 23500)
             #expect(option.tickSize == 0.05)
             #expect(option.lotSize == 40)
         }
@@ -51,7 +60,7 @@ struct MarketDataTests {
                     _ = try await kite.mutualFundInstruments()
                 }
                 Issue.record("Expected Kite's session error.")
-            } catch KiteError.service(let error) {
+            } catch let KiteError.service(error) {
                 #expect(error.isSessionExpired)
                 #expect(error.statusCode == 200)
             }
@@ -61,9 +70,9 @@ struct MarketDataTests {
     @Test func preservesQuotedCSVContentAndEmptyFields() async throws {
         // Synthetic variant of the documented instrument header and an NFO futures row.
         let body = Data("""
-            \u{FEFF}exchange,instrument_token,exchange_token,tradingsymbol,name,last_price,expiry,strike,tick_size,lot_size,instrument_type,segment,extra\r
-            NFO,5720322,22345,NIFTY15DECFUT,"Nifty, ""December""\r\nFutures",78.0,2015-12-31,,0.05,75,FUT,NFO-FUT,
-            """.utf8)
+        \u{FEFF}exchange,instrument_token,exchange_token,tradingsymbol,name,last_price,expiry,strike,tick_size,lot_size,instrument_type,segment,extra\r
+        NFO,5720322,22345,NIFTY15DECFUT,"Nifty, ""December""\r\nFutures",78.0,2015-12-31,,0.05,75,FUT,NFO-FUT,
+        """.utf8)
         try await withMarketResponse(path: "/instruments/NFO", body: body, contentType: "text/csv") { kite in
             let instruments = try await kite.instruments(exchange: "NFO")
             #expect(instruments.count == 1)

@@ -1,3 +1,12 @@
+//
+//  TickerDataTests.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 @testable import KiteConnect
 import Testing
@@ -15,7 +24,7 @@ struct TickerDataTests {
             830_000_000, 850_000_000, 820_000_000, 835_000_000,
             1_720_000_100, 0xFFFF_FFFF, 0xFFFF_FFFE, 0x8000_0000, 1_720_000_200,
         ])
-        for _ in 0..<10 {
+        for _ in 0 ..< 10 {
             currency.append(Self.words([0xFFFF_FFFF, 835_000_000, 0xFEDC_ABCD]))
         }
 
@@ -30,7 +39,7 @@ struct TickerDataTests {
             var events = ticker.makeAsyncIterator()
             try #expect(await events.next() == .connected)
             let received = try await events.next()
-            guard case .ticks(let ticks) = received else {
+            guard case let .ticks(ticks) = received else {
                 Issue.record("Expected one batch containing the quote and full ticks")
                 return
             }
@@ -61,11 +70,11 @@ struct TickerDataTests {
             #expect(full.depth?.sell.map(\.orders) == [3, 3, 3, 2, 5])
             #expect(indexQuote.mode == .quote)
             #expect(indexQuote.isIndex)
-            #expect(indexQuote.lastPrice == 24_312.4)
-            #expect(indexQuote.high == 24_400)
-            #expect(indexQuote.low == 24_200)
-            #expect(indexQuote.open == 24_250)
-            #expect(indexQuote.close == 24_285)
+            #expect(indexQuote.lastPrice == 24312.4)
+            #expect(indexQuote.high == 24400)
+            #expect(indexQuote.low == 24200)
+            #expect(indexQuote.open == 24250)
+            #expect(indexQuote.close == 24285)
             #expect(indexQuote.exchangeTime == nil)
             #expect(indexFull.mode == .full)
             #expect(indexFull.isIndex)
@@ -85,7 +94,7 @@ struct TickerDataTests {
             #expect(currency.exchangeTime == Date(timeIntervalSince1970: 1_720_000_200))
             #expect(currency.depth?.sell.last?.quantity == 4_294_967_295)
             #expect(currency.depth?.sell.last?.price == 83.5)
-            #expect(currency.depth?.sell.last?.orders == 65_244)
+            #expect(currency.depth?.sell.last?.orders == 65244)
             await ticker.close()
         }
     }
@@ -109,7 +118,7 @@ struct TickerDataTests {
             var events = ticker.makeAsyncIterator()
             try #expect(await events.next() == .connected)
             try #expect(await events.next() == .ticks([.init(instrumentToken: 408_065, lastPrice: 1573.15)]))
-            guard case .orderUpdate(let order) = try await events.next() else {
+            guard case let .orderUpdate(order) = try await events.next() else {
                 Issue.record("Expected the typed order in receive order")
                 return
             }
@@ -178,7 +187,7 @@ struct TickerDataTests {
             try #require(await replay.next() != nil)
             var events = ticker.makeAsyncIterator()
             try #expect(await events.next() == .connected)
-            guard case .orderUpdate(let order) = try await events.next() else {
+            guard case let .orderUpdate(order) = try await events.next() else {
                 Issue.record("Expected the buffered order before the interruption")
                 return
             }

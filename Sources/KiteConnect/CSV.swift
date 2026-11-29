@@ -1,10 +1,21 @@
+//
+//  CSV.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 
 struct CSVError: Error, CustomStringConvertible {
     let row: Int
     let reason: String
 
-    var description: String { "CSV row \(row): \(reason)" }
+    var description: String {
+        "CSV row \(row): \(reason)"
+    }
 }
 
 /// Decodes UTF-8 CSV by header name. Each record must have the same width as the header.
@@ -28,7 +39,7 @@ enum CSV {
         }
 
         func integer<Value: FixedWidthInteger>(_ column: String) throws -> Value {
-            guard let value = Value(try field(column)) else {
+            guard let value = try Value(field(column)) else {
                 throw invalidValue(in: column)
             }
             return value
@@ -77,7 +88,7 @@ enum CSV {
                 guard fields.count == columns.count else {
                     throw CSVError(row: number, reason: "Field count differs from the header.")
                 }
-                results.append(try transform(Row(number: number, columns: columns, fields: fields)))
+                try results.append(transform(Row(number: number, columns: columns, fields: fields)))
             }
         }
         guard !columns.isEmpty else {
@@ -122,7 +133,9 @@ enum CSV {
         for byte in data.dropFirst(data.starts(with: bom) ? bom.count : 0) {
             if skipLineFeed {
                 skipLineFeed = false
-                if byte == lf { continue }
+                if byte == lf {
+                    continue
+                }
             }
             switch (state, byte) {
             case (.quoted, quote):

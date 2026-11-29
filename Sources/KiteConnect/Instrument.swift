@@ -1,3 +1,12 @@
+//
+//  Instrument.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 
 /// An entry in Kite's daily instrument list.
@@ -38,14 +47,14 @@ public struct Instrument: Equatable, Sendable {
     }
 }
 
-extension KiteConnectClient {
+public extension KiteConnectClient {
     /// Retrieves the daily instrument list for all exchanges.
-    public func instruments() async throws -> [Instrument] {
+    func instruments() async throws -> [Instrument] {
         try await fetchInstruments(path: ["instruments"])
     }
 
     /// Retrieves the daily instrument list for a single exchange, such as NSE or NFO.
-    public func instruments(exchange: String) async throws -> [Instrument] {
+    func instruments(exchange: String) async throws -> [Instrument] {
         try await fetchInstruments(path: ["instruments", exchange])
     }
 

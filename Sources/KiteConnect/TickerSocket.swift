@@ -1,3 +1,12 @@
+//
+//  TickerSocket.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 
 /// Owns one WebSocket connection, from the HTTP upgrade to close.
@@ -184,19 +193,19 @@ final class TickerSocket: Sendable {
         }
 
         func urlSession(
-            _ session: URLSession,
-            webSocketTask: URLSessionWebSocketTask,
-            didOpenWithProtocol protocol: String?
+            _: URLSession,
+            webSocketTask _: URLSessionWebSocketTask,
+            didOpenWithProtocol _: String?
         ) {
             upgrade.yield(())
             upgrade.finish()
         }
 
         func urlSession(
-            _ session: URLSession,
-            webSocketTask: URLSessionWebSocketTask,
+            _: URLSession,
+            webSocketTask _: URLSessionWebSocketTask,
             didCloseWith closeCode: URLSessionWebSocketTask.CloseCode,
-            reason: Data?
+            reason _: Data?
         ) {
             termination.yield(.socketClosed(code: closeCode.rawValue))
             termination.finish()
@@ -215,10 +224,10 @@ final class TickerSocket: Sendable {
         }
 
         func urlSession(
-            _ session: URLSession,
-            task: URLSessionTask,
-            willPerformHTTPRedirection response: HTTPURLResponse,
-            newRequest request: URLRequest,
+            _: URLSession,
+            task _: URLSessionTask,
+            willPerformHTTPRedirection _: HTTPURLResponse,
+            newRequest _: URLRequest,
             completionHandler: @escaping @Sendable (URLRequest?) -> Void
         ) {
             completionHandler(nil)
@@ -239,13 +248,13 @@ enum TickerCommand: Encodable {
     func encode(to encoder: any Encoder) throws {
         var fields = encoder.container(keyedBy: CodingKeys.self)
         switch self {
-        case .subscribe(let tokens):
+        case let .subscribe(tokens):
             try fields.encode("subscribe", forKey: .action)
             try fields.encode(tokens, forKey: .value)
-        case .unsubscribe(let tokens):
+        case let .unsubscribe(tokens):
             try fields.encode("unsubscribe", forKey: .action)
             try fields.encode(tokens, forKey: .value)
-        case .mode(let mode, let tokens):
+        case let .mode(mode, tokens):
             try fields.encode("mode", forKey: .action)
             var value = fields.nestedUnkeyedContainer(forKey: .value)
             try value.encode(mode.rawValue)

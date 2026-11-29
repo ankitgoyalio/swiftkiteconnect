@@ -1,3 +1,12 @@
+//
+//  AlertTests.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 import KiteConnect
 import Testing
@@ -48,15 +57,15 @@ struct AlertTests {
                 "operator": ">=", "rhs_type": "constant", "rhs_constant": "27000",
             ])
             try Self.expectJSON(basket, equals: """
-                {"name":"alerts-basket","type":"alert","tags":[],"items":[
-                  {"type":"insert","tradingsymbol":"RELIANCE","exchange":"NSE","weight":10000,"params":{
-                    "transaction_type":"BUY","product":"CNC","order_type":"MARKET","validity":"DAY",
-                    "validity_ttl":1,"quantity":1,"price":0,"trigger_price":0,"disclosed_quantity":0,
-                    "last_price":0,"variety":"regular","tags":[],"squareoff":0,"stoploss":0,
-                    "trailing_stoploss":0,"iceberg_legs":0,"market_protection":-1
-                  }}
-                ]}
-                """)
+            {"name":"alerts-basket","type":"alert","tags":[],"items":[
+              {"type":"insert","tradingsymbol":"RELIANCE","exchange":"NSE","weight":10000,"params":{
+                "transaction_type":"BUY","product":"CNC","order_type":"MARKET","validity":"DAY",
+                "validity_ttl":1,"quantity":1,"price":0,"trigger_price":0,"disclosed_quantity":0,
+                "last_price":0,"variety":"regular","tags":[],"squareoff":0,"stoploss":0,
+                "trailing_stoploss":0,"iceberg_legs":0,"market_protection":-1
+              }}
+            ]}
+            """)
         } operation: { kite in
             try await kite.createAlert(Self.condition, basket: basket)
         }
@@ -83,8 +92,8 @@ struct AlertTests {
         #expect(ato.rhsConstant == 71.8)
         #expect(ato.status == .disabled)
         let item = try #require(ato.basket?.items.first)
-        #expect(item.id == 275218517)
-        #expect(item.instrumentToken == 3693569)
+        #expect(item.id == 275_218_517)
+        #expect(item.instrumentToken == 3_693_569)
         #expect(item.tradingSymbol == "GOLDBEES")
         #expect(item.order.price == 72.22)
         #expect(item.order.gtt?.target == 0)
@@ -123,10 +132,10 @@ struct AlertTests {
         let fixture = "alerts_get_one_ato_sparse.json"
         let uuid = "e888ed4a-6801-406f-bdc2-002db5a8411d"
         let expectedParams = """
-            {"order_type":"SL-M","quantity":10,"price":0,"disclosed_quantity":4,"trigger_price":null,
-             "gtt":{"target":2.5,"extension":{"enabled":true,"thresholds":[null,-1.25,9007199254740993]}},
-             "future_param":["preserved",{"legs":[1,2]}]}
-            """
+        {"order_type":"SL-M","quantity":10,"price":0,"disclosed_quantity":4,"trigger_price":null,
+         "gtt":{"target":2.5,"extension":{"enabled":true,"thresholds":[null,-1.25,9007199254740993]}},
+         "future_param":["preserved",{"legs":[1,2]}]}
+        """
         let alert = try await withAlertFixture(fixture, method: "GET", path: "/alerts/\(uuid)") { kite in
             try await kite.alert(uuid: uuid)
         }
@@ -147,9 +156,9 @@ struct AlertTests {
             let form = try Self.formBody(request)
             let basket = try #require(form["basket"])
             try Self.expectJSON(basket, equals: """
-                {"items":[{"type":"update","id":275218517,"exchange":"NSE","tradingsymbol":"GOLDBEES",
-                           "weight":2,"params":\(expectedParams)}]}
-                """)
+            {"items":[{"type":"update","id":275218517,"exchange":"NSE","tradingsymbol":"GOLDBEES",
+                       "weight":2,"params":\(expectedParams)}]}
+            """)
         } operation: { kite in
             try await kite.modifyAlert(
                 uuid: uuid, condition: Self.condition, kind: .ato(basketOperations: [.update(id: id, item: moved)])
@@ -206,23 +215,23 @@ struct AlertTests {
             ])
             if updateBasket {
                 try Self.expectJSON(#require(basket), equals: """
-                    {"items":[
-                      {"type":"update","id":275218517,"tradingsymbol":"GOLDBEES","exchange":"NSE",
-                       "weight":10000,"params":{
-                        "transaction_type":"BUY","product":"CNC","order_type":"LIMIT","validity":"DAY",
-                        "validity_ttl":0,"quantity":10000,"price":72.22,"trigger_price":0,
-                        "disclosed_quantity":0,"variety":"regular","tags":[],"squareoff":0,
-                        "stoploss":0,"trailing_stoploss":0
-                       }},
-                      {"type":"delete","id":99}
-                    ]}
-                    """)
+                {"items":[
+                  {"type":"update","id":275218517,"tradingsymbol":"GOLDBEES","exchange":"NSE",
+                   "weight":10000,"params":{
+                    "transaction_type":"BUY","product":"CNC","order_type":"LIMIT","validity":"DAY",
+                    "validity_ttl":0,"quantity":10000,"price":72.22,"trigger_price":0,
+                    "disclosed_quantity":0,"variety":"regular","tags":[],"squareoff":0,
+                    "stoploss":0,"trailing_stoploss":0
+                   }},
+                  {"type":"delete","id":99}
+                ]}
+                """)
             } else {
                 #expect(basket == nil)
             }
         } operation: { kite in
             let operations: [AlertBasketOperation]? = updateBasket
-                ? [.update(id: 275218517, item: replacement), .delete(id: 99)]
+                ? [.update(id: 275_218_517, item: replacement), .delete(id: 99)]
                 : nil
             return try await kite.modifyAlert(
                 uuid: uuid, condition: condition, kind: .ato(basketOperations: operations), status: .disabled
@@ -278,7 +287,7 @@ struct AlertTests {
         #expect(trigger.createdAt == "2025-02-17 09:16:46")
         #expect(trigger.condition == #"LastTradedPrice("INDICES:NIFTY NEXT 50") <= 58290.35"#)
         let quote = try #require(trigger.meta.first)
-        #expect(quote.instrumentToken == 270857)
+        #expect(quote.instrumentToken == 270_857)
         #expect(quote.tradingSymbol == "NIFTY NEXT 50")
         #expect(quote.timestamp == "2025-02-17 09:16:46")
         #expect(quote.lastTradeTime == "0001-01-01 00:00:00")
@@ -301,9 +310,9 @@ struct AlertTests {
         #expect(actualObject == expectedObject)
     }
 
-    // Endpoint examples: https://kite.trade/docs/connect/v3/alerts/
-    // Unmodified fixtures retain their original filenames from Zerodha's pinned fixture set:
-    // https://github.com/zerodha/kiteconnect-mocks/tree/c7a81238f93b4057c07257823b1bfaf30cba9ae5
+    /// Endpoint examples: https://kite.trade/docs/connect/v3/alerts/
+    /// Unmodified fixtures retain their original filenames from Zerodha's pinned fixture set:
+    /// https://github.com/zerodha/kiteconnect-mocks/tree/c7a81238f93b4057c07257823b1bfaf30cba9ae5
     private func withAlertFixture<Value>(
         _ fixture: String,
         method: String,
@@ -340,7 +349,7 @@ struct AlertTests {
         let items = try #require(components.queryItems)
         var values: [String: String] = [:]
         for item in items {
-            #expect(values.updateValue(try #require(item.value), forKey: item.name) == nil)
+            #expect(try values.updateValue(#require(item.value), forKey: item.name) == nil)
         }
         return values
     }

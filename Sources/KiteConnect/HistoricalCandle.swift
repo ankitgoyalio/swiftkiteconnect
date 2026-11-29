@@ -1,3 +1,12 @@
+//
+//  HistoricalCandle.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 
 /// A supported candle interval in Kite's historical data API.
@@ -50,12 +59,12 @@ public struct HistoricalCandle: Decodable, Equatable, Sendable {
     }
 }
 
-extension KiteConnectClient {
+public extension KiteConnectClient {
     /// Returns historical candles in the order supplied by Kite.
     /// The request uses exchange time (Asia/Kolkata) at second precision.
     /// Pass `continuous: true` with `.day` for expired NFO or MCX futures candles.
     /// Pass `includeOpenInterest: true` to request open interest. A nil flag is omitted.
-    public func historicalCandles(
+    func historicalCandles(
         instrumentToken: UInt32,
         interval: HistoricalInterval,
         from: Date,

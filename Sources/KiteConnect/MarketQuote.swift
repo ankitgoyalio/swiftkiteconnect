@@ -1,3 +1,12 @@
+//
+//  MarketQuote.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 
 /// The exchange and trading symbol used to identify an instrument in quote requests.
@@ -11,7 +20,9 @@ public struct InstrumentKey: Hashable, Sendable {
     }
 
     /// The key Kite uses for this instrument in quote responses.
-    public var rawValue: String { "\(exchange):\(tradingSymbol)" }
+    public var rawValue: String {
+        "\(exchange):\(tradingSymbol)"
+    }
 }
 
 /// Opening, high, low and previous closing prices in a market snapshot.
@@ -98,22 +109,22 @@ public struct LTPQuote: Decodable, Equatable, Sendable {
     }
 }
 
-extension KiteConnectClient {
+public extension KiteConnectClient {
     /// Retrieves full market quotes keyed by `exchange:tradingsymbol`.
     /// Kite omits the keys of instruments for which it has no data.
-    public func quote(instruments: [InstrumentKey]) async throws -> [String: MarketQuote] {
+    func quote(instruments: [InstrumentKey]) async throws -> [String: MarketQuote] {
         try await fetchQuotes(path: ["quote"], instruments: instruments)
     }
 
     /// Retrieves OHLC and last traded prices keyed by `exchange:tradingsymbol`.
     /// Kite omits the keys of instruments for which it has no data.
-    public func ohlc(instruments: [InstrumentKey]) async throws -> [String: OHLCQuote] {
+    func ohlc(instruments: [InstrumentKey]) async throws -> [String: OHLCQuote] {
         try await fetchQuotes(path: ["quote", "ohlc"], instruments: instruments)
     }
 
     /// Retrieves last traded prices keyed by `exchange:tradingsymbol`.
     /// Kite omits the keys of instruments for which it has no data.
-    public func ltp(instruments: [InstrumentKey]) async throws -> [String: LTPQuote] {
+    func ltp(instruments: [InstrumentKey]) async throws -> [String: LTPQuote] {
         try await fetchQuotes(path: ["quote", "ltp"], instruments: instruments)
     }
 

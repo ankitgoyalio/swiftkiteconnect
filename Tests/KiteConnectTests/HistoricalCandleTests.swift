@@ -1,3 +1,12 @@
+//
+//  HistoricalCandleTests.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 import KiteConnect
 import Testing
@@ -64,7 +73,7 @@ struct HistoricalCandleTests {
         } operation: { session, baseURL in
             let kite = KiteConnectClient(apiKey: "test-key", accessToken: "test-token", baseURL: baseURL, session: session)
             let candles = try await kite.historicalCandles(
-                instrumentToken: 12517890,
+                instrumentToken: 12_517_890,
                 interval: .minute,
                 from: from,
                 to: to,
@@ -79,7 +88,7 @@ struct HistoricalCandleTests {
             #expect(candle.high == 12019.35)
             #expect(candle.low == 12001.25)
             #expect(candle.close == 12001.5)
-            #expect(candle.volume == 163275)
+            #expect(candle.volume == 163_275)
         }
     }
 
@@ -101,7 +110,7 @@ struct HistoricalCandleTests {
         } operation: { session, baseURL in
             let kite = KiteConnectClient(apiKey: "test-key", accessToken: "test-token", baseURL: baseURL, session: session)
             let candles = try await kite.historicalCandles(
-                instrumentToken: 12517890,
+                instrumentToken: 12_517_890,
                 interval: .day,
                 from: date,
                 to: date,
@@ -114,8 +123,8 @@ struct HistoricalCandleTests {
 
     @Test func rejectsInvalidCandleTimestamp() async throws {
         let fixture = Data("""
-            {"status":"success","data":{"candles":[["2017-02-31T09:15:00+0530",1,2,1,2,3]]}}
-            """.utf8)
+        {"status":"success","data":{"candles":[["2017-02-31T09:15:00+0530",1,2,1,2,3]]}}
+        """.utf8)
         let date = Date(timeIntervalSince1970: 1_513_309_500)
 
         try await HTTPStub.withSession { _ in
@@ -125,7 +134,7 @@ struct HistoricalCandleTests {
             do {
                 _ = try await kite.historicalCandles(instrumentToken: 5633, interval: .minute, from: date, to: date)
                 Issue.record("Expected a candle decoding error")
-            } catch KiteError.decoding(let error) {
+            } catch let KiteError.decoding(error) {
                 guard case DecodingError.dataCorrupted = error else {
                     Issue.record("Expected an invalid timestamp")
                     return

@@ -1,3 +1,12 @@
+//
+//  TickerTests.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 import KiteConnect
 import Testing
@@ -87,11 +96,11 @@ struct TickerTests {
             let ticker = try await KiteTicker.connect(apiKey: "key", accessToken: "token", url: url)
             var events = ticker.makeAsyncIterator()
             try #expect(await events.next() == .connected)
-            try #expect(await events.next() == .ticks([.init(instrumentToken: 408_065, lastPrice: 1_573.15)]))
+            try #expect(await events.next() == .ticks([.init(instrumentToken: 408_065, lastPrice: 1573.15)]))
             try #expect(await events.next() == .ticks([
                 .init(instrumentToken: 259, lastPrice: 84.5525),
-                .init(instrumentToken: 262, lastPrice: 10_565),
-                .init(instrumentToken: 268, lastPrice: 10_565),
+                .init(instrumentToken: 262, lastPrice: 10565),
+                .init(instrumentToken: 268, lastPrice: 10565),
             ]))
             await ticker.close()
             try #expect(await events.next() == nil)
@@ -120,7 +129,7 @@ struct TickerTests {
             }
 
             await withThrowingTaskGroup(of: KiteTicker.Event?.self) { reads in
-                for _ in 0..<2 {
+                for _ in 0 ..< 2 {
                     reads.addTask { [events] in
                         var iterator = events
                         return try await iterator.next()

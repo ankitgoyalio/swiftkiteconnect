@@ -1,3 +1,12 @@
+//
+//  KiteTicker.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 
 /// An authenticated WebSocket connection that delivers ticker events to one iterator.
@@ -7,7 +16,7 @@ import Foundation
 public actor KiteTicker: AsyncSequence {
     public static let defaultURL = URL(string: "wss://ws.kite.trade/")!
 
-    private static let subscriptionLimit = 3_000
+    private static let subscriptionLimit = 3000
     private static let initialRetryDelay = Duration.seconds(1)
 
     private let url: URL
@@ -202,7 +211,9 @@ public actor KiteTicker: AsyncSequence {
 
     private func nextEvent(for id: UUID) async throws -> Event? {
         try Task.checkCancellation()
-        if iteratorID == nil { iteratorID = id }
+        if iteratorID == nil {
+            iteratorID = id
+        }
         guard iteratorID == id else { throw KiteTickerError.iteratorAlreadyCreated }
         guard demandID == nil else { throw KiteTickerError.concurrentNext }
 
@@ -211,7 +222,9 @@ public actor KiteTicker: AsyncSequence {
             advanceStream()
             return event
         }
-        if isClosed { return try endOfSequence() }
+        if isClosed {
+            return try endOfSequence()
+        }
 
         let demand = UUID()
         demandID = demand
@@ -406,10 +419,10 @@ public actor KiteTicker: AsyncSequence {
 
     private static func decode(_ message: URLSessionWebSocketTask.Message) -> Event? {
         switch message {
-        case .data(let data):
+        case let .data(data):
             let ticks = TickerPackets.decode(data)
             return ticks.isEmpty ? nil : .ticks(ticks)
-        case .string(let text):
+        case let .string(text):
             return (try? JSONDecoder().decode(TextEvent.self, from: Data(text.utf8)))?.event
         @unknown default:
             return nil
@@ -447,7 +460,7 @@ public actor KiteTicker: AsyncSequence {
                     try await Task.sleep(for: delay)
                     let candidate = try await TickerSocket.connect(to: url)
                     guard let self else { return }
-                    try await self.restoreSubscriptions(on: candidate, nextDelay: Self.increase(delay))
+                    try await restoreSubscriptions(on: candidate, nextDelay: Self.increase(delay))
                     return
                 } catch let failure as KiteTickerError where failure.isTerminalRejection {
                     await self?.finish(throwing: failure)

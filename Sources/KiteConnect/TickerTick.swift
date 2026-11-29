@@ -1,12 +1,23 @@
+//
+//  TickerTick.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 
-extension KiteTicker {
+public extension KiteTicker {
     /// A market tick. Fields unavailable in the packet's mode or for its instrument are nil.
-    public struct Tick: Sendable, Equatable {
+    struct Tick: Sendable, Equatable {
         public let instrumentToken: UInt32
         public let lastPrice: Double
         public internal(set) var mode: Mode = .ltp
-        public var isIndex: Bool { instrumentToken & 0xFF == 9 }
+        public var isIndex: Bool {
+            instrumentToken & 0xFF == 9
+        }
 
         public internal(set) var lastQuantity: UInt32?
         public internal(set) var averagePrice: Double?
@@ -19,7 +30,9 @@ extension KiteTicker {
         public internal(set) var close: Double?
 
         /// Last traded price minus the previous close, matching Kite's Go SDK.
-        public var netChange: Double? { close.map { lastPrice - $0 } }
+        public var netChange: Double? {
+            close.map { lastPrice - $0 }
+        }
 
         public internal(set) var lastTradeTime: Date?
         public internal(set) var exchangeTime: Date?
@@ -35,12 +48,12 @@ extension KiteTicker {
     }
 
     /// Five bids and five offers in the order supplied by Kite.
-    public struct MarketDepth: Sendable, Equatable {
+    struct MarketDepth: Sendable, Equatable {
         public let buy: [DepthEntry]
         public let sell: [DepthEntry]
     }
 
-    public struct DepthEntry: Sendable, Equatable {
+    struct DepthEntry: Sendable, Equatable {
         public let quantity: UInt32
         public let price: Double
         public let orders: UInt16

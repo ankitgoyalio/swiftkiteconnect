@@ -1,3 +1,12 @@
+//
+//  AlertBasket.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 /// Order parameters inside an Alert Triggers Order basket.
 /// A decoded order preserves the server's params object when encoded for an update.
 /// Typed fields use their authoring defaults when absent, or an empty string or zero for required fields.
@@ -79,7 +88,7 @@ public struct AlertBasketOrder: Codable, Equatable, Sendable {
         self.icebergLegs = icebergLegs
         self.marketProtection = marketProtection
         self.gtt = gtt
-        self.preservedParams = nil
+        preservedParams = nil
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -235,11 +244,11 @@ public enum AlertBasketOperation: Encodable, Sendable {
 
     public func encode(to encoder: any Encoder) throws {
         switch self {
-        case .insert(let item):
+        case let .insert(item):
             try item.encode(to: encoder)
-        case .update(let id, let item):
+        case let .update(id, item):
             try item.encode(to: encoder, type: "update", id: id)
-        case .delete(let id):
+        case let .delete(id):
             var values = encoder.container(keyedBy: CodingKeys.self)
             try values.encode("delete", forKey: .type)
             try values.encode(id, forKey: .id)

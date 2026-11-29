@@ -1,3 +1,12 @@
+//
+//  UserSession.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 /// The credentials and user profile returned by a successful Request Token exchange.
 public struct UserSession: Decodable, Sendable, CustomStringConvertible, CustomDebugStringConvertible, CustomReflectable {
     public let profile: UserProfile
@@ -9,9 +18,17 @@ public struct UserSession: Decodable, Sendable, CustomStringConvertible, CustomD
     /// The login time reported by Kite in its original format.
     public let loginTime: String
 
-    public var description: String { "UserSession(credentials: <redacted>)" }
-    public var debugDescription: String { description }
-    public var customMirror: Mirror { Mirror(self, children: [:], displayStyle: .struct) }
+    public var description: String {
+        "UserSession(credentials: <redacted>)"
+    }
+
+    public var debugDescription: String {
+        description
+    }
+
+    public var customMirror: Mirror {
+        Mirror(self, children: [:], displayStyle: .struct)
+    }
 
     private enum CodingKeys: String, CodingKey {
         case apiKey = "api_key"

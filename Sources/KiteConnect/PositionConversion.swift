@@ -1,3 +1,12 @@
+//
+//  PositionConversion.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 
 /// The instrument, quantity and products for a position conversion.
@@ -57,9 +66,9 @@ public struct PositionConversion: Equatable, Sendable {
     }
 }
 
-extension KiteConnectClient {
+public extension KiteConnectClient {
     /// Converts the margin product of an open position and returns Kite's boolean result.
-    public func convertPosition(_ conversion: PositionConversion) async throws -> Bool {
+    func convertPosition(_ conversion: PositionConversion) async throws -> Bool {
         let form = [
             URLQueryItem(name: "tradingsymbol", value: conversion.tradingSymbol),
             URLQueryItem(name: "exchange", value: conversion.exchange),

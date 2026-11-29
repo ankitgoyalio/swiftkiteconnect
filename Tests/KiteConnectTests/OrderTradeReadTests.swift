@@ -1,3 +1,12 @@
+//
+//  OrderTradeReadTests.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 import KiteConnect
 import Testing
@@ -26,7 +35,7 @@ struct OrderTradeReadTests {
                     "leg": .number(1),
                     "legs": .number(5),
                     "leg_quantity": .number(200),
-                    "total_quantity": .number(1_000),
+                    "total_quantity": .number(1000),
                     "remaining_quantity": .number(800),
                 ]),
             ]))
@@ -114,7 +123,7 @@ struct OrderTradeReadTests {
             #expect(trade.orderID == "200000000000000")
             #expect(trade.exchange == "MCX")
             #expect(trade.quantity == 1)
-            #expect(trade.averagePrice == 4_852)
+            #expect(trade.averagePrice == 4852)
             #expect(trade.fillTimestamp == "2021-05-31 16:00:36")
         }
     }

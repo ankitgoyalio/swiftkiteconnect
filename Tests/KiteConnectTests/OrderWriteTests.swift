@@ -1,3 +1,12 @@
+//
+//  OrderWriteTests.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 import KiteConnect
 import os
@@ -58,7 +67,7 @@ struct OrderWriteTests {
         ) { client in
             let result = try await client.placeOrder(.iceberg, parameters: .init(
                 exchange: "NSE", tradingSymbol: "SBIN", transactionType: .buy,
-                orderType: .limit, quantity: 1_000, product: .cnc, validity: .ttl,
+                orderType: .limit, quantity: 1000, product: .cnc, validity: .ttl,
                 price: 463.25, disclosedQuantity: 0, validityTTL: 2, icebergLegs: 5,
                 icebergQuantity: 200, tag: "icebergord"
             ))
@@ -130,7 +139,7 @@ struct OrderWriteTests {
         ) { client in
             let result = try await client.placeOrder(.regular, parameters: .init(
                 exchange: "NFO", tradingSymbol: "NIFTY2580724400CE", transactionType: .buy,
-                orderType: .market, quantity: 5_000, product: .nrml, validity: .day,
+                orderType: .market, quantity: 5000, product: .nrml, validity: .day,
                 marketProtection: -1, autoslice: true
             ))
             #expect(result.orderID == "1914227164488687616")
@@ -162,13 +171,14 @@ struct OrderWriteTests {
         ) { client in
             let result = try await client.placeOrder(.regular, parameters: .init(
                 exchange: "NFO", tradingSymbol: "NIFTY2580724400CE", transactionType: .buy,
-                orderType: .market, quantity: 5_000, product: .nrml, autoslice: true
+                orderType: .market, quantity: 5000, product: .nrml, autoslice: true
             ))
             #expect(result.orderID == "1914227164488687616")
             let children = try #require(result.children)
             try #require(children.count == 3)
             guard case let .failed(error) = children[0],
-                  case let .failed(errorWithoutData) = children[1] else {
+                  case let .failed(errorWithoutData) = children[1]
+            else {
                 Issue.record("Expected the slice to fail.")
                 return
             }
@@ -202,7 +212,9 @@ struct OrderWriteTests {
                 $0 += 1
                 return $0
             }
-            if attempt == 1 { throw URLError(.timedOut) }
+            if attempt == 1 {
+                throw URLError(.timedOut)
+            }
             return .init(statusCode: 200, body: fixture)
         } operation: { session, baseURL in
             let client = KiteConnectClient(apiKey: "test-key", accessToken: "test-token", baseURL: baseURL, session: session)
@@ -219,7 +231,7 @@ struct OrderWriteTests {
                     _ = try await client.cancelOrder(.regular, orderID: "151220000000000")
                 }
                 Issue.record("Expected the timeout to be surfaced.")
-            } catch KiteError.transport(let domain, let code) {
+            } catch let KiteError.transport(domain, code) {
                 #expect(domain == NSURLErrorDomain)
                 #expect(code == URLError.timedOut.rawValue)
             }

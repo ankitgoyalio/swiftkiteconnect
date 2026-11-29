@@ -1,3 +1,12 @@
+//
+//  AlertHistory.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 
 /// An alert trigger and the market data captured when it fired.
@@ -87,26 +96,26 @@ public enum AlertOrderMetadata: Codable, Equatable, Sendable {
         } else if let array = try? value.decode([Self].self) {
             self = .array(array)
         } else {
-            self = .object(try value.decode([String: Self].self))
+            self = try .object(value.decode([String: Self].self))
         }
     }
 
     public func encode(to encoder: any Encoder) throws {
         var value = encoder.singleValueContainer()
         switch self {
-        case .object(let object): try value.encode(object)
-        case .array(let array): try value.encode(array)
-        case .string(let string): try value.encode(string)
-        case .number(let number): try value.encode(number)
-        case .boolean(let boolean): try value.encode(boolean)
+        case let .object(object): try value.encode(object)
+        case let .array(array): try value.encode(array)
+        case let .string(string): try value.encode(string)
+        case let .number(number): try value.encode(number)
+        case let .boolean(boolean): try value.encode(boolean)
         case .null: try value.encodeNil()
         }
     }
 }
 
-extension KiteConnectClient {
+public extension KiteConnectClient {
     /// Retrieves the trigger history for an alert.
-    public func alertHistory(uuid: String) async throws -> [AlertHistory] {
+    func alertHistory(uuid: String) async throws -> [AlertHistory] {
         try await rest.send(.init(.get, path: ["alerts", uuid, "history"]))
     }
 }

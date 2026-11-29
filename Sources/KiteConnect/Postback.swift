@@ -1,3 +1,12 @@
+//
+//  Postback.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import CryptoKit
 import Darwin
 import Foundation
@@ -70,7 +79,7 @@ public struct Postback: Decodable, Equatable, Sendable {
             } else if let array = try? value.decode([Metadata].self) {
                 self = .array(array)
             } else {
-                self = .object(try value.decode([String: Metadata].self))
+                self = try .object(value.decode([String: Metadata].self))
             }
         }
     }
@@ -144,9 +153,9 @@ public struct Postback: Decodable, Equatable, Sendable {
 
     private static func hexValue(_ byte: UInt8) -> UInt8? {
         switch byte {
-        case 48...57: byte - 48
-        case 65...70: byte - 65 + 10
-        case 97...102: byte - 97 + 10
+        case 48 ... 57: byte - 48
+        case 65 ... 70: byte - 65 + 10
+        case 97 ... 102: byte - 97 + 10
         default: nil
         }
     }

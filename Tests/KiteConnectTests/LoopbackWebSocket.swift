@@ -1,3 +1,12 @@
+//
+//  LoopbackWebSocket.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import CryptoKit
 import Foundation
 import Network
@@ -34,7 +43,7 @@ enum LoopbackWebSocket {
                 } else {
                     ready.continuation.finish(throwing: Failure.missingPort)
                 }
-            case .failed(let error):
+            case let .failed(error):
                 ready.continuation.finish(throwing: error)
                 accepted.continuation.finish()
             default:
@@ -42,7 +51,9 @@ enum LoopbackWebSocket {
             }
         }
         listener.newConnectionHandler = { connection in
-            if case .enqueued = accepted.continuation.yield(connection) { return }
+            if case .enqueued = accepted.continuation.yield(connection) {
+                return
+            }
             connection.cancel()
         }
         listener.start(queue: queue)
@@ -147,9 +158,9 @@ enum LoopbackWebSocket {
         func sendFrame(opcode: UInt8, payload: Data) async throws {
             var frame = Data([0x80 | opcode])
             switch payload.count {
-            case 0...125:
+            case 0 ... 125:
                 frame.append(UInt8(payload.count))
-            case 126...65_535:
+            case 126 ... 65535:
                 frame.append(126)
                 withUnsafeBytes(of: UInt16(payload.count).bigEndian) { frame.append(contentsOf: $0) }
             default:
@@ -162,8 +173,8 @@ enum LoopbackWebSocket {
 
         private func requestLines() async throws -> [String] {
             let endOfHeaders = Data("\r\n\r\n".utf8)
-            while pending.range(of: endOfHeaders) == nil {
-                guard pending.count < 16_384 else { throw Failure.invalidHandshake }
+            while !pending.contains(endOfHeaders) {
+                guard pending.count < 16384 else { throw Failure.invalidHandshake }
                 try await readMore()
             }
             guard let boundary = pending.range(of: endOfHeaders),
@@ -184,7 +195,7 @@ enum LoopbackWebSocket {
 
         private func readMore() async throws {
             guard !reachedEOF else { throw Failure.unexpectedEOF }
-            let connection = self.connection
+            let connection = connection
             let (data, isComplete): (Data, Bool) = try await withTaskCancellationHandler {
                 try await withCheckedThrowingContinuation { continuation in
                     connection.receive(minimumIncompleteLength: 1, maximumLength: 4096) { data, _, complete, error in
@@ -203,7 +214,7 @@ enum LoopbackWebSocket {
         }
 
         private func write(_ data: Data) async throws {
-            let connection = self.connection
+            let connection = connection
             try await withTaskCancellationHandler {
                 try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
                     connection.send(content: data, completion: .contentProcessed { error in

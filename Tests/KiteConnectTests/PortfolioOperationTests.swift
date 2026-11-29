@@ -1,9 +1,18 @@
+//
+//  PortfolioOperationTests.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 import KiteConnect
 import Testing
 
 struct PortfolioOperationTests {
-    // https://github.com/zerodha/kiteconnect-mocks/blob/c7a81238f93b4057c07257823b1bfaf30cba9ae5/holdings_auth.json
+    /// https://github.com/zerodha/kiteconnect-mocks/blob/c7a81238f93b4057c07257823b1bfaf30cba9ae5/holdings_auth.json
     @Test func authorisesSelectedHoldingsWithRepeatedFormFields() async throws {
         try await withPortfolioResponse(
             "holdings_authorisation.json",
@@ -49,7 +58,7 @@ struct PortfolioOperationTests {
         }
     }
 
-    // https://github.com/zerodha/kiteconnect-mocks/blob/c7a81238f93b4057c07257823b1bfaf30cba9ae5/convert_position.json
+    /// https://github.com/zerodha/kiteconnect-mocks/blob/c7a81238f93b4057c07257823b1bfaf30cba9ae5/convert_position.json
     @Test func convertsPositionWithDocumentedForm() async throws {
         try await withPortfolioResponse(
             "position_conversion.json",
@@ -93,8 +102,8 @@ struct PortfolioOperationTests {
         }
     }
 
-    // First two entries from the pinned fixture:
-    // https://github.com/zerodha/kiteconnect-mocks/blob/c7a81238f93b4057c07257823b1bfaf30cba9ae5/auctions_list.json
+    /// First two entries from the pinned fixture:
+    /// https://github.com/zerodha/kiteconnect-mocks/blob/c7a81238f93b4057c07257823b1bfaf30cba9ae5/auctions_list.json
     @Test func listsAuctionsWithInstrumentAndAuctionIdentifiers() async throws {
         try await withPortfolioResponse(
             "holdings_auctions.json",
@@ -108,7 +117,7 @@ struct PortfolioOperationTests {
             #expect(first.auctionNumber == "20")
             #expect(first.tradingSymbol == "ASHOKLEY")
             #expect(first.exchange == "NSE")
-            #expect(first.instrumentToken == 54_282)
+            #expect(first.instrumentToken == 54282)
             #expect(first.isin == "INE208A01029")
             #expect(first.quantity == 1)
             #expect(first.lastPrice == 142.5)
@@ -134,7 +143,7 @@ struct PortfolioOperationTests {
             let body = try HTTPStub.body(of: request)
             if let precedingRead, request.httpMethod == "GET", request.url?.path == precedingRead.path {
                 #expect(body == nil)
-                return .init(statusCode: 200, body: try HTTPStub.fixture(precedingRead.fixture))
+                return try .init(statusCode: 200, body: HTTPStub.fixture(precedingRead.fixture))
             }
             #expect(request.httpMethod == method)
             #expect(request.url?.path == path)

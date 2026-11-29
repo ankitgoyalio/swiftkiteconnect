@@ -1,3 +1,12 @@
+//
+//  Alert.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 
 public enum AlertType: String, Decodable, Sendable {
@@ -61,13 +70,13 @@ public struct AlertCondition: Sendable {
             URLQueryItem(name: "operator", value: comparison.rawValue),
         ]
         switch rhs {
-        case .constant(let value):
+        case let .constant(value):
             let decimal = String(value)
             fields += [
                 .init(name: "rhs_type", value: "constant"),
                 .init(name: "rhs_constant", value: decimal.hasSuffix(".0") ? String(decimal.dropLast(2)) : decimal),
             ]
-        case .instrument(let instrument):
+        case let .instrument(instrument):
             fields += [
                 .init(name: "rhs_type", value: "instrument"),
                 .init(name: "rhs_exchange", value: instrument.exchange),
@@ -138,9 +147,9 @@ public enum AlertDeletionError: Error {
     case missingUUID
 }
 
-extension KiteConnectClient {
+public extension KiteConnectClient {
     /// Creates a simple alert, or an Alert Triggers Order when a basket is supplied.
-    public func createAlert(_ condition: AlertCondition, basket: AlertBasketCreate? = nil) async throws -> Alert {
+    func createAlert(_ condition: AlertCondition, basket: AlertBasketCreate? = nil) async throws -> Alert {
         var fields = condition.form(type: basket == nil ? .simple : .ato)
         if let basket {
             let json = try RESTRequest.encodeJSON(basket)
@@ -150,7 +159,7 @@ extension KiteConnectClient {
     }
 
     /// Lists alerts with optional status and pagination filters.
-    public func alerts(
+    func alerts(
         status: AlertStatus? = nil, page: Int? = nil, pageSize: Int? = nil
     ) async throws -> [Alert] {
         let filters: [(String, String?)] = [
@@ -165,14 +174,14 @@ extension KiteConnectClient {
     }
 
     /// Retrieves the alert identified by its UUID.
-    public func alert(uuid: String) async throws -> Alert {
+    func alert(uuid: String) async throws -> Alert {
         try await rest.send(.init(.get, path: ["alerts", uuid]))
     }
 
     /// Replaces an alert's condition and optionally applies updates to its ATO basket.
     ///
     /// Supply the current status to preserve it. Kite may re-enable a disabled alert when status is omitted.
-    public func modifyAlert(
+    func modifyAlert(
         uuid: String,
         condition: AlertCondition,
         kind: AlertModification = .simple,
@@ -186,7 +195,7 @@ extension KiteConnectClient {
         switch kind {
         case .simple:
             fields = condition.form(type: .simple)
-        case .ato(let operations):
+        case let .ato(operations):
             fields = condition.form(type: .ato)
             if let operations {
                 let json = try RESTRequest.encodeJSON(BasketUpdate(items: operations))
@@ -200,12 +209,12 @@ extension KiteConnectClient {
     }
 
     /// Deletes one alert by UUID.
-    public func deleteAlert(uuid: String) async throws {
+    func deleteAlert(uuid: String) async throws {
         try await deleteAlerts(uuids: [uuid])
     }
 
     /// Deletes one or more alerts in a single request.
-    public func deleteAlerts(uuids: [String]) async throws {
+    func deleteAlerts(uuids: [String]) async throws {
         guard !uuids.isEmpty, uuids.allSatisfy({ !$0.isEmpty }) else {
             throw AlertDeletionError.missingUUID
         }

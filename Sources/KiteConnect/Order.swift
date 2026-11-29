@@ -1,3 +1,12 @@
+//
+//  Order.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 
 /// An order snapshot from the Kite order book or an entry in its order history.
@@ -137,7 +146,7 @@ public struct Order: Decodable, Equatable, Sendable {
             } else if let bool = try? value.decode(Bool.self) {
                 self = .bool(bool)
             } else {
-                self = .number(try value.decode(Decimal.self))
+                self = try .number(value.decode(Decimal.self))
             }
         }
     }

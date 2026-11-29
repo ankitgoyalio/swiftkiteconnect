@@ -1,3 +1,12 @@
+//
+//  Position.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 /// The aggregate open portfolio and the current day's trading activity.
 public struct Positions: Decodable, Equatable, Sendable {
     public let net: [Position]
@@ -69,9 +78,9 @@ public struct Position: Decodable, Equatable, Sendable {
     }
 }
 
-extension KiteConnectClient {
+public extension KiteConnectClient {
     /// Retrieves the user's net and day positions.
-    public func positions() async throws -> Positions {
+    func positions() async throws -> Positions {
         try await rest.send(.init(.get, path: ["portfolio", "positions"]))
     }
 }

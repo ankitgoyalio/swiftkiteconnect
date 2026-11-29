@@ -1,3 +1,12 @@
+//
+//  RESTClient.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 
 struct RESTClient: Sendable {
@@ -16,7 +25,7 @@ struct RESTClient: Sendable {
     /// Fetches and decodes the data in a Kite success envelope.
     func send<Value: Decodable>(
         _ endpoint: RESTRequest,
-        as type: Value.Type = Value.self,
+        as _: Value.Type = Value.self,
         allowsOmittedStatus: Bool = false
     ) async throws -> Value {
         let (data, response) = try await perform(endpoint)
@@ -38,7 +47,8 @@ struct RESTClient: Sendable {
             byte != 0x20 && byte != 0x09 && byte != 0x0A && byte != 0x0D
         } == 0x7B
         if response.mimeType == "application/json" || startsWithJSONObject,
-           let error = Self.serviceError(in: data, statusCode: response.statusCode) {
+           let error = Self.serviceError(in: data, statusCode: response.statusCode)
+        {
             throw KiteError.service(error)
         }
         return data
@@ -65,7 +75,7 @@ struct RESTClient: Sendable {
         guard let httpResponse = response as? HTTPURLResponse else { throw KiteError.invalidResponse }
 
         let statusCode = httpResponse.statusCode
-        guard (200..<300).contains(statusCode) else {
+        guard (200 ..< 300).contains(statusCode) else {
             if let serviceError = Self.serviceError(in: data, statusCode: statusCode) {
                 throw KiteError.service(serviceError)
             }
@@ -128,10 +138,10 @@ private struct ErrorEnvelope: Decodable {
 
 private final class RejectRedirects: NSObject, URLSessionTaskDelegate {
     func urlSession(
-        _ session: URLSession,
-        task: URLSessionTask,
-        willPerformHTTPRedirection response: HTTPURLResponse,
-        newRequest request: URLRequest,
+        _: URLSession,
+        task _: URLSessionTask,
+        willPerformHTTPRedirection _: HTTPURLResponse,
+        newRequest _: URLRequest,
         completionHandler: @escaping @Sendable (URLRequest?) -> Void
     ) {
         completionHandler(nil)

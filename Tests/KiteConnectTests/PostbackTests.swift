@@ -1,12 +1,21 @@
+//
+//  PostbackTests.swift
+//  KiteConnect
+//
+//  Created by Ankit Goyal on 2026/11/29.
+//
+//  Copyright (c) 2026 Ankit Goyal
+//
+
 import Foundation
 import KiteConnect
 import Testing
 
 struct PostbackTests {
-    // Zerodha's postback.json, with only the checksum replaced:
-    // https://github.com/zerodha/kiteconnect-mocks/blob/c7a81238f93b4057c07257823b1bfaf30cba9ae5/postback.json
-    // The replacement was computed using:
-    // printf '%s' '2203030003089322022-03-03 09:24:25postback-test-secret' | openssl dgst -sha256
+    /// Zerodha's postback.json, with only the checksum replaced:
+    /// https://github.com/zerodha/kiteconnect-mocks/blob/c7a81238f93b4057c07257823b1bfaf30cba9ae5/postback.json
+    /// The replacement was computed using:
+    /// printf '%s' '2203030003089322022-03-03 09:24:25postback-test-secret' | openssl dgst -sha256
     private let apiSecret = "postback-test-secret"
 
     @Test func decodesTheRawHTTPBody() throws {
@@ -17,7 +26,7 @@ struct PostbackTests {
         #expect(postback.appID == 1234)
         #expect(postback.status == "COMPLETE")
         #expect(postback.tradingSymbol == "SBIN")
-        #expect(postback.instrumentToken == 779521)
+        #expect(postback.instrumentToken == 779_521)
         #expect(postback.averagePrice == 470)
         #expect(postback.filledQuantity == 1)
         #expect(postback.unfilledQuantity == 0)
